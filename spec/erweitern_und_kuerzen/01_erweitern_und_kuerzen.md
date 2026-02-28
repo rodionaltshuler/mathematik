@@ -1,7 +1,7 @@
 
 Create a game for a kid in 5th class of german school
 Target is to practice math, specifically the approach outlined and examples on the page:
-![Page 162 photo](/Users/rodionaltshuler/Projects/math/spec/erweitern_und_kuerzen/162_erweitern_und_kuerzen.jpg)
+![Page 162 photo](162_erweitern_und_kuerzen.jpg)
 
 Task should have same form (divider, placement of known and unknown digits) as in the book
 Tasks in the game should include all topics that tasks on the page cover, not only 'erweitern und kuerzen'

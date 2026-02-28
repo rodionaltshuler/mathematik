@@ -1,6 +1,6 @@
 # Mathe-Game für die 5c: Erweitern & Kürzen
 
-Willkommen, Superklasse 5c!
+![](Mathematik.png)
 
 Hier wartet ein kleines Mathe-Spiel auf euch.
 Ihr trainiert Brüche so wie im Schulbuch:
