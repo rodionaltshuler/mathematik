@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Erweitern und Kürzen - Mathe-Spiel</title>
+  <title>Brueche trainieren - Erweitern und Kuerzen</title>
   <style>
     :root {
       --bg1: #f6fbff;
@@ -29,7 +29,7 @@
     }
 
     .wrap {
-      max-width: 920px;
+      max-width: 960px;
       margin: 0 auto;
       display: grid;
       gap: 16px;
@@ -59,27 +59,88 @@
     }
 
     .task {
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       font-weight: bold;
-      margin: 10px 0 14px;
+      margin: 8px 0 14px;
       line-height: 1.4;
+    }
+
+    .equation-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .equation {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .eq-sign {
+      font-size: 1.45rem;
+      font-weight: 700;
+      min-width: 20px;
+      text-align: center;
+    }
+
+    .fraction {
+      display: inline-grid;
+      grid-template-rows: auto 2px auto;
+      justify-items: center;
+      min-width: 88px;
+      padding: 0 6px;
+    }
+
+    .fraction-line {
+      width: 100%;
+      height: 2px;
+      background: #1f2a37;
+      margin: 4px 0;
+    }
+
+    .slot-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      min-height: 1.5em;
+      min-width: 34px;
+      text-align: center;
+    }
+
+    .slot-input {
+      width: 74px;
+      padding: 8px;
+      border: 1px solid #9cb3cc;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .factor-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-weight: 700;
+      color: #304355;
     }
 
     .input-row {
       display: flex;
-      flex-wrap: wrap;
       gap: 10px;
       align-items: center;
+      flex-wrap: wrap;
     }
 
-    input[type="number"], input[type="text"] {
+    input[type="text"] {
       padding: 10px;
       border-radius: 10px;
       border: 1px solid #b8c6d8;
       font-size: 1rem;
     }
-
-    input[type="number"] { width: 95px; }
 
     button {
       border: none;
@@ -121,18 +182,22 @@
     @media (max-width: 560px) {
       body { padding: 12px; }
       h1 { font-size: 1.45rem; }
-      .task { font-size: 1.08rem; }
-      input[type="number"] { width: 84px; }
+      .task { font-size: 1.05rem; }
+      .equation { gap: 10px; }
+      .fraction { min-width: 74px; }
+      .slot-input { width: 64px; font-size: 1rem; }
+      .slot-value { font-size: 1.2rem; }
+      .eq-sign { font-size: 1.25rem; }
     }
   </style>
 </head>
 <body>
   <div class="wrap">
     <section class="card">
-      <h1>Erweitern &amp; Kürzen</h1>
-      <div class="muted">20 Aufgaben wie im Schulheft. Löse schnell und richtig.</div>
+      <h1>Brueche: Erweitern und Kuerzen</h1>
+      <div class="muted">10 Aufgaben im Stil des Schulbuchs. Loese schnell und richtig.</div>
       <div class="status">
-        <div id="progress">Aufgabe: 1/20</div>
+        <div id="progress">Aufgabe: 1/10</div>
         <div id="score">Richtig: 0</div>
         <div id="timer">Zeit: 0s</div>
       </div>
@@ -140,10 +205,12 @@
 
     <section class="card" id="gameCard">
       <div class="task" id="taskText"></div>
+      <div class="equation-wrap">
+        <div class="equation" id="equation"></div>
+        <div class="factor-row" id="factorRow"></div>
+      </div>
       <div class="input-row">
-        <label>Zähler: <input id="zaehlerInput" type="number" min="1" step="1"></label>
-        <label>Nenner: <input id="nennerInput" type="number" min="1" step="1"></label>
-        <button id="checkBtn">Prüfen</button>
+        <button id="checkBtn" type="button">Pruefen</button>
       </div>
       <div id="feedback"></div>
     </section>
@@ -153,7 +220,7 @@
       <div id="summary"></div>
       <div class="input-row" style="margin-top:10px;">
         <label>Dein Name: <input id="nameInput" type="text" maxlength="24" placeholder="z. B. Mia"></label>
-        <button id="saveBtn">In Highscore eintragen</button>
+        <button id="saveBtn" type="button">In Highscore eintragen</button>
         <button id="restartBtn" type="button">Neue Runde</button>
       </div>
       <div id="saveFeedback" class="muted" style="margin-top:8px;"></div>
@@ -161,7 +228,7 @@
 
     <section class="card">
       <h2 style="margin:0;">Session-Highscore</h2>
-      <div class="muted">Bleibt bis du den Tab schließt.</div>
+      <div class="muted">Bleibt bis du den Tab schliesst.</div>
       <table>
         <thead>
           <tr>
@@ -178,15 +245,15 @@
   </div>
 
   <script>
-    const TOTAL_TASKS = 20;
+    const TOTAL_TASKS = 10;
     const STORAGE_KEY = "erweitern_kuerzen_session_scores";
 
     const progressEl = document.getElementById("progress");
     const scoreEl = document.getElementById("score");
     const timerEl = document.getElementById("timer");
     const taskTextEl = document.getElementById("taskText");
-    const zaehlerInput = document.getElementById("zaehlerInput");
-    const nennerInput = document.getElementById("nennerInput");
+    const equationEl = document.getElementById("equation");
+    const factorRowEl = document.getElementById("factorRow");
     const checkBtn = document.getElementById("checkBtn");
     const feedbackEl = document.getElementById("feedback");
     const gameCard = document.getElementById("gameCard");
@@ -206,6 +273,14 @@
     let finishedSeconds = 0;
     let roundSaved = false;
 
+    function V(value) {
+      return { kind: "value", value };
+    }
+
+    function I(id) {
+      return { kind: "input", id };
+    }
+
     function gcd(a, b) {
       let x = Math.abs(a);
       let y = Math.abs(b);
@@ -217,63 +292,235 @@
       return x || 1;
     }
 
-    function formatFraction(a, b) {
-      return a + "/" + b;
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
     }
 
-    function createExpandTask() {
-      const num = Math.floor(Math.random() * 8) + 1;
-      const den = Math.floor(Math.random() * 8) + 2;
-      const factor = Math.floor(Math.random() * 8) + 2;
+    function createCoprimePair(maxNum, maxDen) {
+      let num = 1;
+      let den = 2;
+      do {
+        num = randInt(1, maxNum);
+        den = randInt(2, maxDen);
+      } while (gcd(num, den) !== 1);
+      return { num, den };
+    }
+
+    function fractionText(num, den) {
+      return num + "/" + den;
+    }
+
+    function shuffle(list) {
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = list[i];
+        list[i] = list[j];
+        list[j] = tmp;
+      }
+      return list;
+    }
+
+    function buildTask(type, prompt, leftNum, leftDen, rightNum, rightDen, expectedAnswers, solutionText, factorInfo) {
       return {
-        type: "expand",
-        text: "Erweitere " + formatFraction(num, den) + " mit " + factor + ".",
-        answerNum: num * factor,
-        answerDen: den * factor,
-        resultText: formatFraction(num, den) + " = " + formatFraction(num * factor, den * factor)
+        type,
+        prompt,
+        left: { num: leftNum, den: leftDen },
+        right: { num: rightNum, den: rightDen },
+        expectedAnswers,
+        solutionText,
+        factorInfo: factorInfo || null
       };
     }
 
-    function createReduceTask() {
-      const baseNum = Math.floor(Math.random() * 9) + 1;
-      const baseDen = Math.floor(Math.random() * 9) + 2;
-      const factor = Math.floor(Math.random() * 8) + 2;
-      const num = baseNum * factor;
-      const den = baseDen * factor;
-      const g = gcd(num, den);
-      return {
-        type: "reduce",
-        text: "Kürze " + formatFraction(num, den) + " so weit wie möglich.",
-        answerNum: num / g,
-        answerDen: den / g,
-        resultText: formatFraction(num, den) + " = " + formatFraction(num / g, den / g)
-      };
+    function createExpandFactorTask() {
+      const base = createCoprimePair(9, 10);
+      const factor = randInt(2, 9);
+      const expandedNum = base.num * factor;
+      const expandedDen = base.den * factor;
+      return buildTask(
+        "expand_factor",
+        "Mit welcher Zahl wurde erweitert?",
+        V(base.num), V(base.den),
+        V(expandedNum), V(expandedDen),
+        { f: factor },
+        fractionText(base.num, base.den) + " = " + fractionText(expandedNum, expandedDen) + " (erweitert mit " + factor + ")",
+        { text: "Erweiterungszahl:", slot: I("f") }
+      );
+    }
+
+    function createReduceFactorTask() {
+      const base = createCoprimePair(8, 9);
+      const factor = randInt(2, 9);
+      const largeNum = base.num * factor;
+      const largeDen = base.den * factor;
+      return buildTask(
+        "reduce_factor",
+        "Durch welche Zahl wurde gekuerzt?",
+        V(largeNum), V(largeDen),
+        V(base.num), V(base.den),
+        { f: factor },
+        fractionText(largeNum, largeDen) + " = " + fractionText(base.num, base.den) + " (gekuerzt mit " + factor + ")",
+        { text: "Kuerzungszahl:", slot: I("f") }
+      );
+    }
+
+    function createExpandOrReduceFactorTask() {
+      const mode = Math.random() < 0.5 ? "expand" : "reduce";
+      const base = createCoprimePair(8, 9);
+      const factor = randInt(2, 8);
+
+      if (mode === "expand") {
+        const bigNum = base.num * factor;
+        const bigDen = base.den * factor;
+        return buildTask(
+          "expand_or_reduce_factor",
+          "Mit welcher Zahl wurde erweitert oder gekuerzt?",
+          V(base.num), V(base.den),
+          V(bigNum), V(bigDen),
+          { f: factor },
+          fractionText(base.num, base.den) + " = " + fractionText(bigNum, bigDen) + " (erweitert mit " + factor + ")",
+          { text: "Zahl:", slot: I("f") }
+        );
+      }
+
+      const bigNum = base.num * factor;
+      const bigDen = base.den * factor;
+      return buildTask(
+        "expand_or_reduce_factor",
+        "Mit welcher Zahl wurde erweitert oder gekuerzt?",
+        V(bigNum), V(bigDen),
+        V(base.num), V(base.den),
+        { f: factor },
+        fractionText(bigNum, bigDen) + " = " + fractionText(base.num, base.den) + " (gekuerzt mit " + factor + ")",
+        { text: "Zahl:", slot: I("f") }
+      );
+    }
+
+    function createPlaceholderTask() {
+      const base = createCoprimePair(8, 10);
+      const factor = randInt(2, 8);
+      const expandedNum = base.num * factor;
+      const expandedDen = base.den * factor;
+      const missing = randInt(1, 4);
+
+      let leftNum = V(base.num);
+      let leftDen = V(base.den);
+      let rightNum = V(expandedNum);
+      let rightDen = V(expandedDen);
+      const expected = {};
+
+      if (missing === 1) {
+        leftNum = I("x");
+        expected.x = base.num;
+      } else if (missing === 2) {
+        leftDen = I("x");
+        expected.x = base.den;
+      } else if (missing === 3) {
+        rightNum = I("x");
+        expected.x = expandedNum;
+      } else {
+        rightDen = I("x");
+        expected.x = expandedDen;
+      }
+
+      return buildTask(
+        "placeholder",
+        "Bestimme den Platzhalter.",
+        leftNum, leftDen, rightNum, rightDen,
+        expected,
+        fractionText(base.num, base.den) + " = " + fractionText(expandedNum, expandedDen),
+        null
+      );
+    }
+
+    function createReduceFullyTask() {
+      const base = createCoprimePair(8, 9);
+      const factor = randInt(2, 9);
+      const bigNum = base.num * factor;
+      const bigDen = base.den * factor;
+      return buildTask(
+        "reduce_fully",
+        "Kuerze so weit wie moeglich.",
+        V(bigNum), V(bigDen),
+        I("n"), I("d"),
+        { n: base.num, d: base.den },
+        fractionText(bigNum, bigDen) + " = " + fractionText(base.num, base.den),
+        null
+      );
     }
 
     function generateTasks() {
       const list = [];
-      for (let i = 0; i < TOTAL_TASKS; i++) {
-        list.push(i % 2 === 0 ? createExpandTask() : createReduceTask());
+      for (let i = 0; i < 2; i++) {
+        list.push(createExpandFactorTask());
+        list.push(createReduceFactorTask());
+        list.push(createExpandOrReduceFactorTask());
+        list.push(createPlaceholderTask());
+        list.push(createReduceFullyTask());
       }
-      for (let i = list.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        const temp = list[i];
-        list[i] = list[j];
-        list[j] = temp;
+      return shuffle(list);
+    }
+
+    function createSlotElement(slot) {
+      if (slot.kind === "value") {
+        const span = document.createElement("span");
+        span.className = "slot-value";
+        span.textContent = String(slot.value);
+        return span;
       }
-      return list;
+
+      const input = document.createElement("input");
+      input.type = "number";
+      input.className = "slot-input";
+      input.min = "1";
+      input.step = "1";
+      input.setAttribute("data-field-id", slot.id);
+      input.setAttribute("inputmode", "numeric");
+      return input;
+    }
+
+    function renderFraction(fraction) {
+      const wrap = document.createElement("div");
+      wrap.className = "fraction";
+
+      const numEl = createSlotElement(fraction.num);
+      const line = document.createElement("div");
+      line.className = "fraction-line";
+      const denEl = createSlotElement(fraction.den);
+
+      wrap.appendChild(numEl);
+      wrap.appendChild(line);
+      wrap.appendChild(denEl);
+      return wrap;
     }
 
     function renderTask() {
       const current = tasks[taskIndex];
       progressEl.textContent = "Aufgabe: " + (taskIndex + 1) + "/" + TOTAL_TASKS;
       scoreEl.textContent = "Richtig: " + correctCount;
-      taskTextEl.textContent = current.text;
-      zaehlerInput.value = "";
-      nennerInput.value = "";
+      taskTextEl.textContent = current.prompt;
       feedbackEl.textContent = "";
       feedbackEl.className = "";
-      zaehlerInput.focus();
+
+      equationEl.innerHTML = "";
+      factorRowEl.innerHTML = "";
+
+      equationEl.appendChild(renderFraction(current.left));
+      const sign = document.createElement("div");
+      sign.className = "eq-sign";
+      sign.textContent = "=";
+      equationEl.appendChild(sign);
+      equationEl.appendChild(renderFraction(current.right));
+
+      if (current.factorInfo) {
+        const label = document.createElement("span");
+        label.textContent = current.factorInfo.text;
+        factorRowEl.appendChild(label);
+        factorRowEl.appendChild(createSlotElement(current.factorInfo.slot));
+      }
+
+      const firstInput = gameCard.querySelector("input[data-field-id]");
+      if (firstInput) firstInput.focus();
     }
 
     function elapsedSeconds() {
@@ -294,26 +541,48 @@
       return n;
     }
 
+    function collectAnswers(task) {
+      const result = {};
+      const ids = Object.keys(task.expectedAnswers);
+
+      for (const id of ids) {
+        const input = gameCard.querySelector("input[data-field-id='" + id + "']");
+        if (!input) return { ok: false, message: "Interner Fehler bei der Aufgabe." };
+
+        const parsed = parsePositiveInt(input.value);
+        if (!parsed) return { ok: false, message: "Bitte alle Luecken mit positiven ganzen Zahlen fuellen." };
+
+        result[id] = parsed;
+      }
+
+      return { ok: true, answers: result };
+    }
+
+    function answersAreCorrect(task, answers) {
+      for (const id of Object.keys(task.expectedAnswers)) {
+        if (answers[id] !== task.expectedAnswers[id]) return false;
+      }
+      return true;
+    }
+
     function checkAnswer() {
       if (taskIndex >= TOTAL_TASKS) return;
 
-      const userNum = parsePositiveInt(zaehlerInput.value);
-      const userDen = parsePositiveInt(nennerInput.value);
-      if (!userNum || !userDen) {
-        feedbackEl.textContent = "Bitte gib positive ganze Zahlen ein.";
+      const task = tasks[taskIndex];
+      const collected = collectAnswers(task);
+      if (!collected.ok) {
+        feedbackEl.textContent = collected.message;
         feedbackEl.className = "bad";
         return;
       }
 
-      const t = tasks[taskIndex];
-      const correct = userNum === t.answerNum && userDen === t.answerDen;
-
-      if (correct) {
+      const isCorrect = answersAreCorrect(task, collected.answers);
+      if (isCorrect) {
         correctCount += 1;
-        feedbackEl.textContent = "Richtig! Ergebnis: " + t.resultText;
+        feedbackEl.textContent = "Richtig! Ergebnis: " + task.solutionText;
         feedbackEl.className = "ok";
       } else {
-        feedbackEl.textContent = "Nicht ganz. Richtig ist: " + t.resultText;
+        feedbackEl.textContent = "Nicht ganz. Richtig ist: " + task.solutionText;
         feedbackEl.className = "bad";
       }
 
@@ -360,7 +629,7 @@
       leaderboardBody.innerHTML = "";
       if (scores.length === 0) {
         const row = document.createElement("tr");
-        row.innerHTML = "<td colspan='5' class='muted'>Noch keine Einträge in dieser Session.</td>";
+        row.innerHTML = "<td colspan='5' class='muted'>Noch keine Eintraege in dieser Session.</td>";
         leaderboardBody.appendChild(row);
         return;
       }
@@ -382,6 +651,7 @@
         saveFeedback.textContent = "Diese Runde ist schon gespeichert.";
         return;
       }
+
       const rawName = nameInput.value.trim();
       const name = rawName || "Spieler";
       const entry = {
@@ -400,10 +670,28 @@
         if (a.seconds !== b.seconds) return a.seconds - b.seconds;
         return a.createdAt - b.createdAt;
       });
+
       saveScores(scores.slice(0, 20));
       roundSaved = true;
       saveFeedback.textContent = "Gespeichert.";
       renderLeaderboard();
+    }
+
+    function moveToNextInput(event) {
+      if (event.key !== "Enter") return;
+
+      const inputs = Array.from(gameCard.querySelectorAll("input[data-field-id]"));
+      if (inputs.length === 0) return;
+
+      const index = inputs.indexOf(event.target);
+      if (index === -1) return;
+
+      event.preventDefault();
+      if (index < inputs.length - 1) {
+        inputs[index + 1].focus();
+      } else {
+        checkAnswer();
+      }
     }
 
     function restartGame() {
@@ -413,10 +701,12 @@
       startTime = Date.now();
       finishedSeconds = 0;
       roundSaved = false;
+
       gameCard.classList.remove("hidden");
       endCard.classList.add("hidden");
       nameInput.value = "";
       saveFeedback.textContent = "";
+
       updateTimer();
       clearInterval(timerId);
       timerId = setInterval(updateTimer, 1000);
@@ -426,18 +716,7 @@
     checkBtn.addEventListener("click", checkAnswer);
     saveBtn.addEventListener("click", saveCurrentRound);
     restartBtn.addEventListener("click", restartGame);
-    zaehlerInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        nennerInput.focus();
-      }
-    });
-    nennerInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        checkAnswer();
-      }
-    });
+    gameCard.addEventListener("keydown", moveToNextInput);
 
     renderLeaderboard();
     restartGame();
