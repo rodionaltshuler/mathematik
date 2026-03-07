@@ -57,6 +57,19 @@
       font-weight: bold;
       margin-top: 10px;
     }
+    .top-actions { margin-top: 10px; }
+    .home-link {
+      display: inline-block;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid #9db3cc;
+      background: #eef4fb;
+      color: #1f2a37;
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .home-link:hover { background: #e2ecf8; }
+    .home-link:focus-visible { outline: 3px solid rgba(20, 115, 230, 0.28); outline-offset: 2px; }
 
     .task {
       font-size: 1.15rem;
@@ -133,6 +146,7 @@
       gap: 10px;
       align-items: center;
       flex-wrap: wrap;
+      margin-top: 10px;
     }
 
     input[type="text"] {
@@ -146,14 +160,25 @@
       border: none;
       border-radius: 10px;
       padding: 10px 14px;
+      min-height: 42px;
+      min-width: 110px;
       font-size: 1rem;
       font-weight: 700;
       cursor: pointer;
       background: var(--accent);
       color: #fff;
+      transition: transform .05s ease, filter .15s ease, box-shadow .15s ease;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
     }
 
-    button:hover { filter: brightness(0.95); }
+    button:hover { filter: brightness(0.97); }
+    button:active { transform: translateY(1px); }
+    button:focus-visible { outline: 3px solid rgba(20, 115, 230, 0.28); outline-offset: 2px; }
+    #checkBtn { background: #1d4ed8; }
+    #prevBtn, #nextBtn { background: #475569; }
+    #finishBtn { background: #b91c1c; margin-left: auto; }
+    #saveBtn { background: #15803d; }
+    #restartBtn { background: #0f766e; }
 
     #feedback {
       min-height: 1.2em;
@@ -196,6 +221,7 @@
     <section class="card">
       <h1>Brueche: Erweitern und Kuerzen</h1>
       <div class="muted">10 Aufgaben im Stil des Schulbuchs. Loese schnell und richtig.</div>
+      <div class="top-actions"><a class="home-link" href="index.html">Zur Themenauswahl</a></div>
       <div class="status">
         <div id="progress">Aufgabe: 1/10</div>
         <div id="score">Richtig: 0</div>

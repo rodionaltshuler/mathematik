@@ -14,9 +14,18 @@ Game requirements:
 - random selection from a larger task pool
 - task style: anspruchsvolle Känguru-nahe Knobelaufgaben for Klasse 5
 - after each answer: immediate feedback with short explanation
+- extend task pool significantly in both quantity and variety
+- include mixed categories (e.g. Zahlentheorie, Kombinatorik, Geometrie, Muster, Logik, Wahrscheinlichkeit, Zeit/Groessen)
+- include this Känguru page in `index.html` topic selection
 
 Gamification:
 - score based on correctness + time
 - ask for player name at round end
 - session leaderboard (browser session only)
 - show ranking with name, correct answers, time, points
+
+UX/UI requirements:
+- apply clear visual hierarchy for actions (different button colors by function)
+- keep dangerous/terminal actions visually separated (e.g. finish/end)
+- improve spacing, focus states, and readability for desktop and mobile
+- include a visible button/link `Zur Themenauswahl` on each exercise page to return to `index.html`

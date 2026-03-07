@@ -18,3 +18,9 @@ Architecture:
 Navigation extension:
 - button "Zurueck" and button "Weiter" to move between tasks
 - button "Fertig" to finish round early before all 10 tasks
+
+UX/UI requirements:
+- apply clear visual hierarchy for actions (different button colors by function)
+- keep dangerous/terminal actions visually separated (e.g. finish/end)
+- improve spacing, focus states, and readability for desktop and mobile
+- include a visible button/link `Zur Themenauswahl` on each exercise page to return to `index.html`

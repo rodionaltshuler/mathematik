@@ -28,7 +28,7 @@
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: 14px;
-      padding: 16px;
+      padding: 20px;
       box-shadow: 0 8px 22px rgba(0,0,0,0.05);
     }
     h1 { margin: 0 0 8px; }
@@ -44,11 +44,13 @@
       color: var(--text);
       border: 1px solid var(--line);
       border-radius: 12px;
-      padding: 12px;
+      padding: 14px;
       background: #fff;
       display: block;
+      transition: transform .08s ease, box-shadow .15s ease, border-color .15s ease;
     }
-    a.topic:hover { border-color: var(--accent); }
+    a.topic:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: 0 8px 18px rgba(0,0,0,0.08); }
+    a.topic:focus-visible { outline: 3px solid rgba(20,115,230,0.28); outline-offset: 2px; }
     .topic-title { font-weight: 700; margin-bottom: 4px; }
     .foot { font-size: 0.95rem; }
   </style>
@@ -67,6 +69,7 @@
         <a class="topic" href="raum_und_form.html"><div class="topic-title">Raum und Form</div><div class="muted">Winkel, Symmetrie, Koerper</div></a>
         <a class="topic" href="gleichungen_und_funktionen.html"><div class="topic-title">Gleichungen und Funktionen</div><div class="muted">Platzhalter, Folgen, Zuordnungen</div></a>
         <a class="topic" href="daten_und_zufall.html"><div class="topic-title">Daten und Zufall</div><div class="muted">Haeufigkeit und Wahrscheinlichkeit</div></a>
+        <a class="topic" href="kangaroo_5th_class.html"><div class="topic-title">Kaenguru-Training</div><div class="muted">Wettbewerbsnahe Knobelaufgaben</div></a>
       </div>
     </section>
     <section class="card foot muted">
