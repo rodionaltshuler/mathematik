@@ -1,29 +1,37 @@
-# Mathe-Game für die 5c: Erweitern & Kürzen
+# Mathe-Training Klasse 5 (Brandenburg)
 
-![](Mathematik.png)
+Sammlung von interaktiven, lokalen HTML-Trainingsseiten fuer Mathematik (Klasse 5) inklusive Känguru-Vorbereitung.
 
-Hier wartet ein kleines Mathe-Spiel auf euch.
-Ihr trainiert Brüche so wie im Schulbuch:
-- Erweitern
-- Kürzen
-- Platzhalter finden
-- Faktor erkennen
+## Start
+1. `index.html` im Browser oeffnen.
+2. Thema auswaehlen.
+3. Runde spielen.
 
-## So startet ihr das Spiel
-1. Datei `erweitern_und_kuerzen.html` im Browser öffnen.
-2. Runde starten.
-3. 10 Aufgaben lösen.
-4. Namen eintragen und im Highscore landen.
+## Inhalte (HTML-Seiten)
+- `index.html` (Themenauswahl)
+- `natuerliche_zahlen.html`
+- `teilbarkeit_und_primzahlen.html`
+- `erweitern_und_kuerzen.html`
+- `dezimalzahlen.html`
+- `groessen_und_messen.html`
+- `raum_und_form.html`
+- `gleichungen_und_funktionen.html`
+- `daten_und_zufall.html`
+- `kangaroo_5th_class.html`
 
-## Spielregeln
-- Jede Runde hat **10 Aufgaben**.
-- Je schneller und richtiger, desto mehr Punkte.
-- Nach jeder Aufgabe seht ihr direkt die richtige Lösung.
-- Der Highscore bleibt für diese Browser-Session gespeichert.
+## Spiel-/UX-Features
+- Sofort-Feedback nach jeder Antwort
+- Zeit + Punkte + Session-Highscore
+- Navigation in Aufgaben: `Zurueck`, `Weiter`
+- Runde vorzeitig beenden: `Fertig`
+- Rueckkehr zur Themenauswahl: `Zur Themenauswahl`
 
-## Mini-Challenge für die 5c
-- Schafft ihr als Team 10/10?
-- Knackt jemand die 60-Sekunden-Marke?
-- Wer wird Bruch-Boss der Woche?
+## Architektur
+- Nur statische Dateien (HTML/CSS/JS)
+- Kein Backend, kein Build-Prozess
+- Leaderboard in Browser-Session (`sessionStorage`)
 
-Viel Spaß beim Rechnen!
+## Spezifikationen
+- Themenbezogene Specs: `spec/<topic>/01_*.md`
+- Index-Spec: `spec/index/01_themenauswahl.md`
+- Cross-cutting Anforderungen: `spec/shared/00_cross_cutting_requirements.md`

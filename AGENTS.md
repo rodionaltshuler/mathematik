@@ -4,3 +4,5 @@ When new functionality being implementing according to some spec documents, requ
 Use `index.html` as the main entry page and keep it updated with all topic pages.
 
 Keep `AGENTS.md` concise: only stable, always-relevant repository instructions.
+
+Always keep `README.md` in sync with current repository contents, entry flow, and available topic pages whenever they change.
