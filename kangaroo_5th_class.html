@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Känguru-Training Klasse 5</title>
+  <style>
+    :root {
+      --bg-a: #f3fbff;
+      --bg-b: #fff8e8;
+      --card: #ffffff;
+      --text: #1d2a3a;
+      --muted: #5d6b7a;
+      --line: #d8e3ef;
+      --accent: #0f6fb8;
+      --ok: #1f9d74;
+      --bad: #cf2f2f;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Verdana", sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at 10% 10%, var(--bg-a), var(--bg-b));
+      padding: 20px;
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.75rem;
+    }
+
+    .muted { color: var(--muted); }
+
+    .status {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 8px;
+      font-weight: 700;
+    }
+
+    .question {
+      font-size: 1.2rem;
+      font-weight: 700;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .choices {
+      display: grid;
+      gap: 10px;
+    }
+
+    .choice {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      border: 1px solid #c9d9ea;
+      border-radius: 10px;
+      padding: 10px;
+      cursor: pointer;
+      background: #fbfdff;
+    }
+
+    .choice input { margin-top: 2px; }
+    .choice:hover { background: #f0f7ff; }
+
+    .actions {
+      margin-top: 12px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: var(--accent);
+    }
+
+    button:hover { filter: brightness(0.95); }
+
+    #feedback {
+      margin-top: 10px;
+      min-height: 1.3em;
+      font-weight: 700;
+    }
+
+    .ok { color: var(--ok); }
+    .bad { color: var(--bad); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      padding: 8px;
+    }
+
+    input[type="text"] {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #b8c8da;
+      font-size: 1rem;
+    }
+
+    .hidden { display: none; }
+
+    @media (max-width: 640px) {
+      body { padding: 10px; }
+      h1 { font-size: 1.45rem; }
+      .question { font-size: 1.05rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="card">
+      <h1>Känguru-Training Klasse 5</h1>
+      <div class="muted">Interaktives Üben mit anspruchsvollen Knobelaufgaben im Stil vergangener Känguru-Jahre.</div>
+      <div class="status">
+        <div id="progress">Aufgabe: 1/12</div>
+        <div id="score">Richtig: 0</div>
+        <div id="timer">Zeit: 0s</div>
+      </div>
+    </section>
+
+    <section class="card" id="gameCard">
+      <div class="question" id="questionText"></div>
+      <form id="choicesForm" class="choices"></form>
+      <div class="actions">
+        <button id="checkBtn" type="button">Antwort prüfen</button>
+      </div>
+      <div id="feedback"></div>
+    </section>
+
+    <section class="card hidden" id="endCard">
+      <h2>Runde beendet</h2>
+      <div id="summary"></div>
+      <div class="actions" style="margin-top:10px;">
+        <label>Dein Name: <input id="nameInput" type="text" maxlength="24" placeholder="z. B. Lina"></label>
+        <button id="saveBtn" type="button">In Highscore eintragen</button>
+        <button id="restartBtn" type="button">Neue Runde</button>
+      </div>
+      <div id="saveFeedback" class="muted" style="margin-top:8px;"></div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin:0;">Session-Highscore</h2>
+      <div class="muted">Bleibt bis du den Tab schließt.</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Platz</th>
+            <th>Name</th>
+            <th>Richtig</th>
+            <th>Zeit</th>
+            <th>Punkte</th>
+          </tr>
+        </thead>
+        <tbody id="leaderboardBody"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    const TOTAL_TASKS = 12;
+    const STORAGE_KEY = "kangaroo_5_session_scores";
+
+    const progressEl = document.getElementById("progress");
+    const scoreEl = document.getElementById("score");
+    const timerEl = document.getElementById("timer");
+    const questionTextEl = document.getElementById("questionText");
+    const choicesForm = document.getElementById("choicesForm");
+    const checkBtn = document.getElementById("checkBtn");
+    const feedbackEl = document.getElementById("feedback");
+    const gameCard = document.getElementById("gameCard");
+    const endCard = document.getElementById("endCard");
+    const summaryEl = document.getElementById("summary");
+    const nameInput = document.getElementById("nameInput");
+    const saveBtn = document.getElementById("saveBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const saveFeedback = document.getElementById("saveFeedback");
+    const leaderboardBody = document.getElementById("leaderboardBody");
+
+    const taskPool = [
+      { q: "Wie viele zweistellige Zahlen haben die Quersumme 7?", o: ["6", "7", "8", "9", "10"], a: 1, e: "16, 25, 34, 43, 52, 61, 70: genau 7 Zahlen." },
+      { q: "Ein Rechteck hat Umfang 30 cm. Die Länge ist 3 cm mehr als die Breite. Wie groß ist die Breite?", o: ["5 cm", "6 cm", "7 cm", "8 cm", "9 cm"], a: 1, e: "2·(b + b+3)=30 -> 4b+6=30 -> b=6." },
+      { q: "Welche Zahl ist die nächste nach 999, die nur aus den Ziffern 0 und 1 besteht?", o: ["1000", "1001", "1010", "1100", "1111"], a: 0, e: "1000 besteht nur aus 1 und 0 und ist direkt nach 999." },
+      { q: "Anna denkt sich eine Zahl. Multipliziert sie mit 4 und zieht 12 ab, erhält sie 20. Welche Zahl war es?", o: ["6", "7", "8", "9", "10"], a: 2, e: "4x-12=20 -> 4x=32 -> x=8." },
+      { q: "Ein Würfel hat 6 Flächen. Wie viele Kanten hat er?", o: ["8", "10", "12", "14", "16"], a: 2, e: "Ein Würfel besitzt 12 Kanten." },
+      { q: "Wie viele Minuten sind 2 Stunden und 35 Minuten?", o: ["135", "145", "155", "165", "175"], a: 2, e: "2 Stunden = 120 Minuten, plus 35 = 155." },
+      { q: "Welche Zahl ist kein Teiler von 60?", o: ["3", "4", "5", "8", "10"], a: 3, e: "60/8 = 7,5, also kein Teiler." },
+      { q: "Im Muster 2, 5, 11, 23, ... wird jeweils verdoppelt und 1 addiert. Wie lautet die nächste Zahl?", o: ["45", "46", "47", "48", "49"], a: 2, e: "23·2+1 = 47." },
+      { q: "Wie viele Dreiecke hat ein regelmäßiges Sechseck, wenn man von einer Ecke alle Diagonalen zieht?", o: ["3", "4", "5", "6", "7"], a: 1, e: "Von einer Ecke wird das Sechseck in 4 Dreiecke geteilt." },
+      { q: "Eine Zahl ist um 15 größer als ihr Drittel. Welche Zahl ist es?", o: ["18", "21", "22,5", "24", "30"], a: 2, e: "x = x/3 + 15 -> 2x/3=15 -> x=22,5." },
+      { q: "Wie viele verschiedene Ergebnisse kann man beim Werfen von zwei normalen Würfeln für die Summe erhalten?", o: ["9", "10", "11", "12", "13"], a: 2, e: "Summen von 2 bis 12, also 11 Möglichkeiten." },
+      { q: "Welche Zahl liegt genau in der Mitte zwischen 48 und 86?", o: ["66", "67", "68", "69", "70"], a: 1, e: "(48+86)/2 = 67." },
+      { q: "Ein Zug fährt um 13:48 los und ist 1 Stunde 37 Minuten unterwegs. Wann kommt er an?", o: ["15:15", "15:20", "15:25", "15:30", "15:35"], a: 2, e: "13:48 + 1:37 = 15:25." },
+      { q: "Wie viele Vierecke kann ein 8-Eck durch Auswahl von 4 Ecken bilden?", o: ["56", "60", "65", "70", "75"], a: 3, e: "Kombinationen C(8,4)=70." },
+      { q: "Die Hälfte einer Zahl plus 9 ergibt 27. Wie groß ist die Zahl?", o: ["30", "32", "34", "36", "38"], a: 3, e: "x/2 + 9 = 27 -> x/2=18 -> x=36." },
+      { q: "Wie viele Nullen hat das Produkt 20 · 25 · 4?", o: ["1", "2", "3", "4", "5"], a: 2, e: "20·25·4 = 2000, also 3 Nullen." },
+      { q: "Ein Quadrat hat Fläche 81 cm². Wie lang ist eine Seite?", o: ["7 cm", "8 cm", "9 cm", "10 cm", "11 cm"], a: 2, e: "Seite = sqrt(81) = 9." },
+      { q: "Welche der Zahlen ist eine Primzahl?", o: ["21", "27", "33", "37", "39"], a: 3, e: "37 hat nur 1 und 37 als Teiler." },
+      { q: "In einer Klasse sind 12 Jungen und 15 Mädchen. Wie viel Prozent sind Mädchen?", o: ["50 %", "55 %", "56 %", "60 %", "62,5 %"], a: 2, e: "15 von 27 sind 55,56 %, gerundet 56 %." },
+      { q: "Wie viele verschiedene 3-stellige Zahlen kann man aus 1, 2, 3 ohne Wiederholung bilden?", o: ["3", "4", "5", "6", "7"], a: 3, e: "Permutationen: 3! = 6." },
+      { q: "Ein Gartentor ist 1,2 m breit. Wie viele solche Tore passen nebeneinander auf 9,6 m?", o: ["6", "7", "8", "9", "10"], a: 2, e: "9,6 / 1,2 = 8." },
+      { q: "Welche Zahl fehlt? 1, 4, 9, 16, 25, ...", o: ["30", "34", "36", "40", "49"], a: 2, e: "Quadratzahlen: 1², 2², 3², 4², 5², danach 6²=36." },
+      { q: "Ein Heft kostet 1,80 €. Wie viel kosten 7 Hefte?", o: ["11,60 €", "12,20 €", "12,60 €", "13,20 €", "13,60 €"], a: 2, e: "1,80 · 7 = 12,60." },
+      { q: "Wie viele Ecken haben 5 Dreiecke zusammen?", o: ["10", "12", "15", "18", "20"], a: 2, e: "5 · 3 = 15 Ecken." }
+    ];
+
+    let tasks = [];
+    let taskIndex = 0;
+    let correctCount = 0;
+    let startTime = Date.now();
+    let timerId = null;
+    let finishedSeconds = 0;
+    let roundSaved = false;
+
+    function shuffle(list) {
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const t = list[i];
+        list[i] = list[j];
+        list[j] = t;
+      }
+      return list;
+    }
+
+    function generateTasks() {
+      const copy = taskPool.slice();
+      shuffle(copy);
+      return copy.slice(0, TOTAL_TASKS);
+    }
+
+    function elapsedSeconds() {
+      return Math.floor((Date.now() - startTime) / 1000);
+    }
+
+    function updateTimer() {
+      timerEl.textContent = "Zeit: " + elapsedSeconds() + "s";
+    }
+
+    function scorePoints(correct, seconds) {
+      return Math.max(0, correct * 1000 - seconds * 4);
+    }
+
+    function renderTask() {
+      const t = tasks[taskIndex];
+      progressEl.textContent = "Aufgabe: " + (taskIndex + 1) + "/" + TOTAL_TASKS;
+      scoreEl.textContent = "Richtig: " + correctCount;
+      questionTextEl.textContent = t.q;
+      feedbackEl.textContent = "";
+      feedbackEl.className = "";
+      choicesForm.innerHTML = "";
+
+      t.o.forEach((optionText, idx) => {
+        const label = document.createElement("label");
+        label.className = "choice";
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "answer";
+        radio.value = String(idx);
+        if (idx === 0) radio.checked = true;
+
+        const text = document.createElement("span");
+        text.textContent = String.fromCharCode(65 + idx) + ") " + optionText;
+
+        label.appendChild(radio);
+        label.appendChild(text);
+        choicesForm.appendChild(label);
+      });
+    }
+
+    function checkAnswer() {
+      if (taskIndex >= TOTAL_TASKS) return;
+      const t = tasks[taskIndex];
+      const selected = choicesForm.querySelector("input[name='answer']:checked");
+      if (!selected) {
+        feedbackEl.textContent = "Bitte wähle eine Antwort.";
+        feedbackEl.className = "bad";
+        return;
+      }
+
+      const chosen = Number(selected.value);
+      const ok = chosen === t.a;
+
+      if (ok) {
+        correctCount += 1;
+        feedbackEl.textContent = "Richtig! " + t.e;
+        feedbackEl.className = "ok";
+      } else {
+        const rightLetter = String.fromCharCode(65 + t.a);
+        feedbackEl.textContent = "Nicht ganz. Richtige Antwort: " + rightLetter + ". " + t.e;
+        feedbackEl.className = "bad";
+      }
+
+      scoreEl.textContent = "Richtig: " + correctCount;
+
+      setTimeout(() => {
+        taskIndex += 1;
+        if (taskIndex < TOTAL_TASKS) {
+          renderTask();
+        } else {
+          finishRound();
+        }
+      }, 1200);
+    }
+
+    function finishRound() {
+      clearInterval(timerId);
+      finishedSeconds = elapsedSeconds();
+      timerEl.textContent = "Zeit: " + finishedSeconds + "s";
+      gameCard.classList.add("hidden");
+      endCard.classList.remove("hidden");
+      const points = scorePoints(correctCount, finishedSeconds);
+      summaryEl.innerHTML = "Du hast <strong>" + correctCount + " von " + TOTAL_TASKS + "</strong> richtig. Zeit: <strong>" + finishedSeconds + "s</strong>. Punkte: <strong>" + points + "</strong>.";
+      nameInput.focus();
+    }
+
+    function loadScores() {
+      try {
+        const raw = sessionStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_e) {
+        return [];
+      }
+    }
+
+    function saveScores(scores) {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(scores));
+    }
+
+    function renderLeaderboard() {
+      const scores = loadScores();
+      leaderboardBody.innerHTML = "";
+      if (scores.length === 0) {
+        const row = document.createElement("tr");
+        row.innerHTML = "<td colspan='5' class='muted'>Noch keine Einträge in dieser Session.</td>";
+        leaderboardBody.appendChild(row);
+        return;
+      }
+
+      scores.forEach((entry, idx) => {
+        const row = document.createElement("tr");
+        row.innerHTML =
+          "<td>" + (idx + 1) + "</td>" +
+          "<td>" + entry.name + "</td>" +
+          "<td>" + entry.correct + "/" + TOTAL_TASKS + "</td>" +
+          "<td>" + entry.seconds + "s</td>" +
+          "<td>" + entry.points + "</td>";
+        leaderboardBody.appendChild(row);
+      });
+    }
+
+    function saveCurrentRound() {
+      if (roundSaved) {
+        saveFeedback.textContent = "Diese Runde ist schon gespeichert.";
+        return;
+      }
+
+      const rawName = nameInput.value.trim();
+      const name = rawName || "Spieler";
+      const entry = {
+        name,
+        correct: correctCount,
+        seconds: finishedSeconds,
+        points: scorePoints(correctCount, finishedSeconds),
+        createdAt: Date.now()
+      };
+
+      const scores = loadScores();
+      scores.push(entry);
+      scores.sort((a, b) => {
+        if (b.points !== a.points) return b.points - a.points;
+        if (b.correct !== a.correct) return b.correct - a.correct;
+        if (a.seconds !== b.seconds) return a.seconds - b.seconds;
+        return a.createdAt - b.createdAt;
+      });
+      saveScores(scores.slice(0, 20));
+      roundSaved = true;
+      saveFeedback.textContent = "Gespeichert.";
+      renderLeaderboard();
+    }
+
+    function restartGame() {
+      tasks = generateTasks();
+      taskIndex = 0;
+      correctCount = 0;
+      startTime = Date.now();
+      finishedSeconds = 0;
+      roundSaved = false;
+
+      gameCard.classList.remove("hidden");
+      endCard.classList.add("hidden");
+      nameInput.value = "";
+      saveFeedback.textContent = "";
+
+      updateTimer();
+      clearInterval(timerId);
+      timerId = setInterval(updateTimer, 1000);
+      renderTask();
+    }
+
+    checkBtn.addEventListener("click", checkAnswer);
+    saveBtn.addEventListener("click", saveCurrentRound);
+    restartBtn.addEventListener("click", restartGame);
+
+    renderLeaderboard();
+    restartGame();
+  </script>
+</body>
+</html>

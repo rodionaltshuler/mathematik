@@ -1,0 +1,2 @@
+Requirements located in `spec` folder and organised by topic.
+When new functionality being implementing according to some spec documents, requirements extension coming from prompts must be reflected in corresponding spec. 
