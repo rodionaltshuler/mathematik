@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daten und Zufall - Klasse 5</title>
+  <style>
+    :root { --bg1:#f7fbff; --bg2:#fff5e8; --card:#fff; --text:#1f2a37; --accent:#be123c; --ok:#2a9d8f; --bad:#d62828; --muted:#5f6b7a; --line:#dce5ef; }
+    * { box-sizing: border-box; } body { margin:0; font-family:"Trebuchet MS","Verdana",sans-serif; color:var(--text); background:radial-gradient(circle at top left,var(--bg1),var(--bg2)); min-height:100vh; padding:24px; }
+    .wrap { max-width:960px; margin:0 auto; display:grid; gap:16px; } .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; box-shadow:0 8px 24px rgba(0,0,0,0.06); }
+    h1 { margin:0 0 8px; font-size:1.8rem; } .muted{color:var(--muted);} .status{display:flex;flex-wrap:wrap;gap:12px;font-weight:bold;margin-top:10px;}
+    .task{font-size:1.2rem;font-weight:bold;margin:8px 0 14px;line-height:1.45;} .input-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+    .answer-input{width:260px;padding:10px;border:1px solid #9cb3cc;border-radius:10px;font-size:1.05rem;font-weight:700;} button{border:none;border-radius:10px;padding:10px 14px;font-size:1rem;font-weight:700;cursor:pointer;background:var(--accent);color:#fff;} button:hover{filter:brightness(0.95);} #feedback{min-height:1.2em;margin-top:10px;font-weight:bold;} .ok{color:var(--ok);} .bad{color:var(--bad);} .hidden{display:none;}
+    table{width:100%;border-collapse:collapse;margin-top:8px;font-size:0.97rem;} th,td{border-bottom:1px solid var(--line);text-align:left;padding:8px;}
+    @media (max-width:560px){body{padding:12px;} h1{font-size:1.45rem;} .task{font-size:1.05rem;} .answer-input{width:100%;}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="card"><h1>Daten und Zufall</h1><div class="muted">10 Aufgaben: Haeufigkeit, Durchschnitt, wahrscheinlich/unwahrscheinlich.</div><div class="status"><div id="progress">Aufgabe: 1/10</div><div id="score">Richtig: 0</div><div id="timer">Zeit: 0s</div></div></section>
+    <section class="card" id="gameCard"><div class="task" id="taskText"></div><div class="input-row"><input id="answerInput" class="answer-input" type="text" placeholder="Antwort eingeben"><button id="checkBtn" type="button">Pruefen</button></div><div class="input-row"><button id="prevBtn" type="button">Zurueck</button><button id="nextBtn" type="button">Weiter</button><button id="finishBtn" type="button">Fertig</button></div><div id="feedback"></div></section>
+    <section class="card hidden" id="endCard"><h2>Runde beendet</h2><div id="summary"></div><div class="input-row" style="margin-top:10px;"><label>Dein Name: <input id="nameInput" type="text" maxlength="24" placeholder="z. B. Mia"></label><button id="saveBtn" type="button">In Highscore eintragen</button><button id="restartBtn" type="button">Neue Runde</button></div><div id="saveFeedback" class="muted" style="margin-top:8px;"></div></section>
+    <section class="card"><h2 style="margin:0;">Session-Highscore</h2><div class="muted">Bleibt bis du den Tab schliesst.</div><table><thead><tr><th>Platz</th><th>Name</th><th>Richtig</th><th>Zeit</th><th>Punkte</th></tr></thead><tbody id="leaderboardBody"></tbody></table></section>
+  </div>
+  <script>
+    const TOTAL_TASKS = 10, STORAGE_KEY = "daten_zufall_session_scores";
+    const progressEl = document.getElementById("progress"), scoreEl = document.getElementById("score"), timerEl = document.getElementById("timer"), taskTextEl = document.getElementById("taskText"), answerInput = document.getElementById("answerInput"), checkBtn = document.getElementById("checkBtn"), feedbackEl = document.getElementById("feedback"), gameCard = document.getElementById("gameCard"), endCard = document.getElementById("endCard"), summaryEl = document.getElementById("summary"), nameInput = document.getElementById("nameInput"), saveBtn = document.getElementById("saveBtn"), restartBtn = document.getElementById("restartBtn"), saveFeedback = document.getElementById("saveFeedback"), leaderboardBody = document.getElementById("leaderboardBody");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const finishBtn = document.getElementById("finishBtn");
+    let tasks=[], taskIndex=0, correctCount=0, startTime=Date.now(), timerId=null, finishedSeconds=0, roundSaved=false;
+    const randInt=(min,max)=>Math.floor(Math.random()*(max-min+1))+min;
+    const normalize=(raw)=>raw.trim().toLowerCase().replace(/\s+/g,"");
+    function shuffle(list){for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]];}return list;}
+    function createTotalTask(){const a=randInt(3,12), b=randInt(3,12), c=randInt(3,12); return {prompt:"In einer Liste stehen die Haeufigkeiten  "+a+", "+b+", "+c+". Wie gross ist die Gesamtzahl?", expected:a+b+c, solutionText:String(a+b+c), kind:"number"};}
+    function createModeTask(){const vals=[randInt(1,6),randInt(1,6),randInt(1,6),randInt(1,6),randInt(1,6),randInt(1,6),randInt(1,6)]; const count={}; vals.forEach(v=>count[v]=(count[v]||0)+1); let best=vals[0], max=0; for(const k in count){if(count[k]>max){max=count[k]; best=Number(k);}} return {prompt:"Daten: "+vals.join(", ")+". Welcher Wert kommt am haeufigsten vor?", expected:best, solutionText:String(best), kind:"number"};}
+    function createMeanTask(){const a=randInt(2,12), b=randInt(2,12), c=randInt(2,12), d=randInt(2,12); const avg=(a+b+c+d)/4; return {prompt:"Berechne den Durchschnitt von "+a+", "+b+", "+c+", "+d+".", expected:avg, solutionText:String(avg), kind:"number"};}
+    function createProbabilityTask(){const red=randInt(1,7), blue=randInt(1,7), total=red+blue; return {prompt:"In einer Urne sind "+red+" rote und "+blue+" blaue Kugeln. Wahrscheinlichkeit fuer rot als Bruch? (z.B. 3/8)", expectedNum:red, expectedDen:total, solutionText:red+"/"+total, kind:"fraction"};}
+    function createLikelyTask(){const good=randInt(1,9), total=10; const label=good>=6?"wahrscheinlich":"unwahrscheinlich"; return {prompt:"Ereignis mit Wahrscheinlichkeit "+good+"/"+total+". Ist es wahrscheinlich oder unwahrscheinlich?", expected:label, solutionText:label, kind:"text"};}
+    function generateTasks(){const pool=[]; for(let i=0;i<3;i++){pool.push(createTotalTask(),createModeTask(),createMeanTask(),createProbabilityTask(),createLikelyTask());} return shuffle(pool).slice(0,TOTAL_TASKS);}
+    function renderTask(){const t=tasks[taskIndex]; progressEl.textContent="Aufgabe: "+(taskIndex+1)+"/"+TOTAL_TASKS; scoreEl.textContent="Richtig: "+correctCount; taskTextEl.textContent=t.prompt; feedbackEl.textContent=""; feedbackEl.className=""; answerInput.value=""; answerInput.focus();}
+    const elapsedSeconds=()=>Math.floor((Date.now()-startTime)/1000); const updateTimer=()=>timerEl.textContent="Zeit: "+elapsedSeconds()+"s"; const scorePoints=(c,s)=>Math.max(0,c*1000-s*5);
+    function isCorrect(task,raw){
+      if(task.kind==="number"){
+        const n=Number(normalize(raw).replace(",", "."));
+        return Number.isFinite(n)&&Math.abs(n-task.expected)<0.0001;
+      }
+      if(task.kind==="fraction"){
+        const cleaned=normalize(raw).replace(",", ".");
+        const parts=cleaned.split("/");
+        if(parts.length!==2) return false;
+        const a=Number(parts[0]), b=Number(parts[1]);
+        if(!Number.isFinite(a)||!Number.isFinite(b)||b===0) return false;
+        return Math.abs(a*task.expectedDen-b*task.expectedNum)<0.0001;
+      }
+      return normalize(raw)===normalize(String(task.expected));
+    }
+    function checkAnswer(){if(taskIndex>=TOTAL_TASKS)return; const t=tasks[taskIndex], raw=answerInput.value; if(!raw.trim()){feedbackEl.textContent="Bitte eine Antwort eingeben."; feedbackEl.className="bad"; return;} const ok=isCorrect(t,raw); if(ok){correctCount++; feedbackEl.textContent="Richtig! Ergebnis: "+t.solutionText; feedbackEl.className="ok";} else {feedbackEl.textContent="Nicht ganz. Richtig ist: "+t.solutionText; feedbackEl.className="bad";} scoreEl.textContent="Richtig: "+correctCount; setTimeout(()=>{taskIndex++; taskIndex<TOTAL_TASKS?renderTask():finishRound();},900);}
+    function prevTask(){if(taskIndex<=0)return; taskIndex-=1; renderTask();}
+    function nextTask(){if(taskIndex>=TOTAL_TASKS-1)return; taskIndex+=1; renderTask();}
+    function finishEarly(){finishRound();}
+    function finishRound(){clearInterval(timerId); finishedSeconds=elapsedSeconds(); timerEl.textContent="Zeit: "+finishedSeconds+"s"; gameCard.classList.add("hidden"); endCard.classList.remove("hidden"); const points=scorePoints(correctCount,finishedSeconds); const attempted=Math.min(taskIndex,TOTAL_TASKS); summaryEl.innerHTML="Du hast <strong>"+correctCount+" von "+attempted+"</strong> richtig. Zeit: <strong>"+finishedSeconds+"s</strong>. Punkte: <strong>"+points+"</strong>."; nameInput.focus();}
+    function loadScores(){try{const raw=sessionStorage.getItem(STORAGE_KEY); if(!raw)return []; const parsed=JSON.parse(raw); return Array.isArray(parsed)?parsed:[];}catch(e){return [];}}
+    const saveScores=(scores)=>sessionStorage.setItem(STORAGE_KEY,JSON.stringify(scores));
+    function renderLeaderboard(){const scores=loadScores(); leaderboardBody.innerHTML=""; if(scores.length===0){const row=document.createElement("tr"); row.innerHTML="<td colspan='5' class='muted'>Noch keine Eintraege in dieser Session.</td>"; leaderboardBody.appendChild(row); return;} scores.forEach((entry,idx)=>{const row=document.createElement("tr"); row.innerHTML="<td>"+(idx+1)+"</td><td>"+entry.name+"</td><td>"+entry.correct+"/"+TOTAL_TASKS+"</td><td>"+entry.seconds+"s</td><td>"+entry.points+"</td>"; leaderboardBody.appendChild(row);});}
+    function saveCurrentRound(){if(roundSaved){saveFeedback.textContent="Diese Runde ist schon gespeichert."; return;} const entry={name:nameInput.value.trim()||"Spieler",correct:correctCount,seconds:finishedSeconds,points:scorePoints(correctCount,finishedSeconds),createdAt:Date.now()}; const scores=loadScores(); scores.push(entry); scores.sort((a,b)=>b.points-a.points||b.correct-a.correct||a.seconds-b.seconds||a.createdAt-b.createdAt); saveScores(scores.slice(0,20)); roundSaved=true; saveFeedback.textContent="Gespeichert."; renderLeaderboard();}
+    function restartGame(){tasks=generateTasks(); taskIndex=0; correctCount=0; startTime=Date.now(); finishedSeconds=0; roundSaved=false; gameCard.classList.remove("hidden"); endCard.classList.add("hidden"); nameInput.value=""; saveFeedback.textContent=""; updateTimer(); clearInterval(timerId); timerId=setInterval(updateTimer,1000); renderTask();}
+    checkBtn.addEventListener("click",checkAnswer); prevBtn.addEventListener("click",prevTask); nextBtn.addEventListener("click",nextTask); finishBtn.addEventListener("click",finishEarly); saveBtn.addEventListener("click",saveCurrentRound); restartBtn.addEventListener("click",restartGame); answerInput.addEventListener("keydown",(e)=>{if(e.key==="Enter"){e.preventDefault(); checkAnswer();}});
+    renderLeaderboard(); restartGame();
+  </script>
+</body>
+</html>

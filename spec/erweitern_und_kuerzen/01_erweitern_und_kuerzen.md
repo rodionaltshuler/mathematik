@@ -14,3 +14,7 @@ Language: german
 
 Architecture:
 1. html page for local run
+
+Navigation extension:
+- button "Zurueck" and button "Weiter" to move between tasks
+- button "Fertig" to finish round early before all 10 tasks

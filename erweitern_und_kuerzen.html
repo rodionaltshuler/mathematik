@@ -211,6 +211,9 @@
       </div>
       <div class="input-row">
         <button id="checkBtn" type="button">Pruefen</button>
+        <button id="prevBtn" type="button">Zurueck</button>
+        <button id="nextBtn" type="button">Weiter</button>
+        <button id="finishBtn" type="button">Fertig</button>
       </div>
       <div id="feedback"></div>
     </section>
@@ -255,6 +258,9 @@
     const equationEl = document.getElementById("equation");
     const factorRowEl = document.getElementById("factorRow");
     const checkBtn = document.getElementById("checkBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const finishBtn = document.getElementById("finishBtn");
     const feedbackEl = document.getElementById("feedback");
     const gameCard = document.getElementById("gameCard");
     const endCard = document.getElementById("endCard");
@@ -605,8 +611,25 @@
       gameCard.classList.add("hidden");
       endCard.classList.remove("hidden");
       const points = scorePoints(correctCount, finishedSeconds);
-      summaryEl.innerHTML = "Du hast <strong>" + correctCount + " von " + TOTAL_TASKS + "</strong> richtig. Zeit: <strong>" + finishedSeconds + "s</strong>. Punkte: <strong>" + points + "</strong>.";
+      const attempted = Math.min(taskIndex, TOTAL_TASKS);
+      summaryEl.innerHTML = "Du hast <strong>" + correctCount + " von " + attempted + "</strong> richtig. Zeit: <strong>" + finishedSeconds + "s</strong>. Punkte: <strong>" + points + "</strong>.";
       nameInput.focus();
+    }
+
+    function prevTask() {
+      if (taskIndex <= 0) return;
+      taskIndex -= 1;
+      renderTask();
+    }
+
+    function nextTask() {
+      if (taskIndex >= TOTAL_TASKS - 1) return;
+      taskIndex += 1;
+      renderTask();
+    }
+
+    function finishEarly() {
+      finishRound();
     }
 
     function loadScores() {
@@ -714,6 +737,9 @@
     }
 
     checkBtn.addEventListener("click", checkAnswer);
+    prevBtn.addEventListener("click", prevTask);
+    nextBtn.addEventListener("click", nextTask);
+    finishBtn.addEventListener("click", finishEarly);
     saveBtn.addEventListener("click", saveCurrentRound);
     restartBtn.addEventListener("click", restartGame);
     gameCard.addEventListener("keydown", moveToNextInput);

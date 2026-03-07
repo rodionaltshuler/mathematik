@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mathe Themenauswahl - Klasse 5 Brandenburg</title>
+  <style>
+    :root {
+      --bg1: #f4fbff;
+      --bg2: #fff4ea;
+      --card: #ffffff;
+      --line: #dbe7f3;
+      --text: #1f2a37;
+      --muted: #5f6b7a;
+      --accent: #0f766e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Verdana", sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top left, var(--bg1), var(--bg2));
+      padding: 24px;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.05);
+    }
+    h1 { margin: 0 0 8px; }
+    .muted { color: var(--muted); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    a.topic {
+      text-decoration: none;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fff;
+      display: block;
+    }
+    a.topic:hover { border-color: var(--accent); }
+    .topic-title { font-weight: 700; margin-bottom: 4px; }
+    .foot { font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="card">
+      <h1>Mathe-Training Klasse 5 (Brandenburg)</h1>
+      <div class="muted">Waehle ein Thema. In jedem Thema kannst du Aufgaben pruefen, mit <strong>Zurueck</strong>/<strong>Weiter</strong> blaettern und mit <strong>Fertig</strong> jederzeit beenden.</div>
+      <div class="grid">
+        <a class="topic" href="natuerliche_zahlen.html"><div class="topic-title">Natuerliche Zahlen</div><div class="muted">Rechnen, Vergleichen, Runden</div></a>
+        <a class="topic" href="teilbarkeit_und_primzahlen.html"><div class="topic-title">Teilbarkeit und Primzahlen</div><div class="muted">Teiler, Vielfache, Primzahlen</div></a>
+        <a class="topic" href="erweitern_und_kuerzen.html"><div class="topic-title">Brueche: Erweitern und Kuerzen</div><div class="muted">Bruchgleichungen und Platzhalter</div></a>
+        <a class="topic" href="dezimalzahlen.html"><div class="topic-title">Dezimalzahlen</div><div class="muted">Vergleichen, Rechnen, Stellenwert</div></a>
+        <a class="topic" href="groessen_und_messen.html"><div class="topic-title">Groessen und Messen</div><div class="muted">Einheiten, Umfang, Flaeche</div></a>
+        <a class="topic" href="raum_und_form.html"><div class="topic-title">Raum und Form</div><div class="muted">Winkel, Symmetrie, Koerper</div></a>
+        <a class="topic" href="gleichungen_und_funktionen.html"><div class="topic-title">Gleichungen und Funktionen</div><div class="muted">Platzhalter, Folgen, Zuordnungen</div></a>
+        <a class="topic" href="daten_und_zufall.html"><div class="topic-title">Daten und Zufall</div><div class="muted">Haeufigkeit und Wahrscheinlichkeit</div></a>
+      </div>
+    </section>
+    <section class="card foot muted">
+      Start: Datei <code>index.html</code> im Browser oeffnen.
+    </section>
+  </div>
+</body>
+</html>
